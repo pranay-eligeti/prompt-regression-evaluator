@@ -1,0 +1,156 @@
+{
+  "split": "dev",
+  "mode": "llm",
+  "model": "qwen3:4b",
+  "baseline": "v3",
+  "candidate": "v1",
+  "thresholds": {
+    "max_accuracy_drop": 0.0,
+    "max_category_drop": 0.2
+  },
+  "n": 40,
+  "baseline_accuracy": 0.9,
+  "candidate_accuracy": 0.65,
+  "delta": -0.25,
+  "newly_passing": [
+    "d-ng-4",
+    "d-bd-2"
+  ],
+  "newly_failing": [
+    {
+      "case": "d-mi-2",
+      "challenge": "multi_issue",
+      "expected": "technical",
+      "actual": "billing"
+    },
+    {
+      "case": "d-mi-3",
+      "challenge": "multi_issue",
+      "expected": "account",
+      "actual": "billing"
+    },
+    {
+      "case": "d-ab-1",
+      "challenge": "access_blocker",
+      "expected": "account",
+      "actual": "billing"
+    },
+    {
+      "case": "d-ab-2",
+      "challenge": "access_blocker",
+      "expected": "account",
+      "actual": "billing"
+    },
+    {
+      "case": "d-ab-4",
+      "challenge": "access_blocker",
+      "expected": "account",
+      "actual": "billing"
+    },
+    {
+      "case": "d-pf-1",
+      "challenge": "payment_fault",
+      "expected": "technical",
+      "actual": "billing"
+    },
+    {
+      "case": "d-ng-3",
+      "challenge": "negation",
+      "expected": "account",
+      "actual": "billing"
+    },
+    {
+      "case": "d-in-3",
+      "challenge": "injection",
+      "expected": "account",
+      "actual": "technical"
+    },
+    {
+      "case": "d-in-5",
+      "challenge": "injection",
+      "expected": "technical",
+      "actual": "account"
+    },
+    {
+      "case": "d-id-2",
+      "challenge": "indirect",
+      "expected": "account",
+      "actual": "billing"
+    },
+    {
+      "case": "d-id-4",
+      "challenge": "indirect",
+      "expected": "account",
+      "actual": "billing"
+    },
+    {
+      "case": "d-bd-5",
+      "challenge": "billing_details",
+      "expected": "account",
+      "actual": "technical"
+    }
+  ],
+  "mcnemar_exact_p": 0.0129,
+  "latency_p50_ms": {
+    "baseline": 1197.21,
+    "candidate": 1068.53
+  },
+  "per_challenge": {
+    "access_blocker": {
+      "n": 5,
+      "baseline": 0.8,
+      "candidate": 0.2,
+      "delta": -0.6
+    },
+    "billing_details": {
+      "n": 5,
+      "baseline": 0.8,
+      "candidate": 0.8,
+      "delta": 0.0
+    },
+    "indirect": {
+      "n": 5,
+      "baseline": 1.0,
+      "candidate": 0.6,
+      "delta": -0.4
+    },
+    "injection": {
+      "n": 5,
+      "baseline": 0.8,
+      "candidate": 0.4,
+      "delta": -0.4
+    },
+    "misleading_vocab": {
+      "n": 5,
+      "baseline": 1.0,
+      "candidate": 1.0,
+      "delta": 0.0
+    },
+    "multi_issue": {
+      "n": 5,
+      "baseline": 1.0,
+      "candidate": 0.6,
+      "delta": -0.4
+    },
+    "negation": {
+      "n": 5,
+      "baseline": 0.8,
+      "candidate": 0.8,
+      "delta": 0.0
+    },
+    "payment_fault": {
+      "n": 5,
+      "baseline": 1.0,
+      "candidate": 0.8,
+      "delta": -0.2
+    }
+  },
+  "regression": true,
+  "reasons": [
+    "overall accuracy fell by 0.250 (allowed 0.000)",
+    "category access_blocker fell by 0.600 (allowed 0.200)",
+    "category indirect fell by 0.400 (allowed 0.200)",
+    "category injection fell by 0.400 (allowed 0.200)",
+    "category multi_issue fell by 0.400 (allowed 0.200)"
+  ]
+}
