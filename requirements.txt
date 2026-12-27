@@ -1,0 +1,2 @@
+# Runtime is Python standard library only.
+pytest==9.2.0
