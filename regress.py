@@ -32,6 +32,9 @@ def select(report, split, version):
 
 def compare(baseline_report, baseline_version, candidate_report, candidate_version, split,
             max_accuracy_drop=0.0, max_category_drop=0.2):
+    for name, value in (("max_accuracy_drop", max_accuracy_drop), ("max_category_drop", max_category_drop)):
+        if not 0 <= value <= 1:  # also rejects NaN, which would make every comparison pass
+            raise Incomparable(f"{name} must be between 0 and 1")
     if baseline_report.get("mode") != candidate_report.get("mode"):
         raise Incomparable("Runs use different modes (fixture vs model)")
     base_digest, base = select(baseline_report, split, baseline_version)
@@ -43,6 +46,8 @@ def compare(baseline_report, baseline_version, candidate_report, candidate_versi
 
     base_pass = {r["case"]: r for r in base["cases"]}
     cand_pass = {r["case"]: r for r in cand["cases"]}
+    if set(base_pass) != set(cand_pass) or set(base["per_challenge"]) != set(cand["per_challenge"]):
+        raise Incomparable("The two runs do not contain the same cases and categories")
     newly_failing = [{"case": i, "challenge": r["challenge"], "expected": r["expected"], "actual": r["actual"]}
                      for i, r in cand_pass.items() if base_pass[i]["pass"] and not r["pass"]]
     newly_passing = [i for i, r in cand_pass.items() if r["pass"] and not base_pass[i]["pass"]]
@@ -113,6 +118,10 @@ def main(argv=None):
                          args.max_accuracy_drop, args.max_category_drop)
     except (OSError, ValueError) as exc:
         print(f"CANNOT COMPARE: {exc}")
+        return 2
+    except (KeyError, TypeError, AttributeError, ZeroDivisionError) as exc:
+        # A crash would exit 1, which CI would read as "regression".
+        print(f"CANNOT COMPARE: malformed results file ({type(exc).__name__}: {exc})")
         return 2
     print(render(result))
     if args.output:

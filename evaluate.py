@@ -59,6 +59,8 @@ def load_cases(path):
             item = {"id": f"s-{number:02d}", "text": item[0], "label": item[1], "challenge": "clear"}
         if not isinstance(item, dict) or not {"id", "text", "label", "challenge"} <= set(item):
             raise ValueError(f"Case {number} is malformed")
+        if not all(isinstance(item[field], str) for field in ("id", "label", "challenge")):
+            raise ValueError(f"Case {number} has a non-text id, label or challenge")
         if not isinstance(item["text"], str) or not 0 < len(item["text"].strip()) <= MAX_TICKET_CHARS:
             raise ValueError(f"Case {item['id']} has empty or oversized text")
         if item["label"] not in LABELS:

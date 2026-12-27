@@ -81,7 +81,7 @@ Instructions planted inside tickets still steered 2 of 5 holdout cases under eve
 | v2 to v3 | dev | 75.0% to 90.0% | pass, exit 0 |
 | v2 to v3 | holdout | 80.0% to 82.5%, one case broke | pass, exit 0 |
 
-Saved comparisons: `results/regression_*.json`. The gate fails on any overall drop (`--max-accuracy-drop`, default 0), a category drop above `--max-category-drop` (default 0.2, one case in five), or more invalid outputs. It exits 2, not 1, when a comparison is not valid: different case sets, a missing version, or model errors. To compare runs over time, pass `--baseline-results` and `--candidate-results`.
+Saved comparisons: `results/regression_*.json`. The gate fails on any overall drop (`--max-accuracy-drop`, default 0), a category drop above `--max-category-drop` (default 0.2, one case in five), or more invalid outputs. It exits 2, not 1, when a comparison is not valid: different case sets, a missing version, model errors, a malformed results file, or a threshold outside 0 to 1. To compare runs over time, pass `--baseline-results` and `--candidate-results`.
 
 CI runs the tests and the offline fixture. It cannot run the model, so a real gate needs a runner with Ollama.
 

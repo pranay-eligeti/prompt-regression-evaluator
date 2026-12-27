@@ -62,7 +62,8 @@ class CaseSetTests(unittest.TestCase):
     def test_bad_case_files_are_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "cases.json"
-            for bad in ([], [["a", "nope"]], [["", "billing"]], [["a", "billing"], ["a", "account"]], [{"id": "x"}], {}):
+            for bad in ([], [["a", "nope"]], [["", "billing"]], [["a", "billing"], ["a", "account"]], [{"id": "x"}], {},
+                        [["a", ["billing"]]], [{"id": [1], "text": "a", "label": "billing", "challenge": "c"}]):
                 path.write_text(json.dumps(bad), encoding="utf-8")
                 with self.subTest(bad=bad), self.assertRaises(ValueError):
                     evaluate.load_cases(path)
@@ -149,6 +150,22 @@ class RegressionGateTests(unittest.TestCase):
             self.assertTrue(json.loads(out.read_text())["regression"])
             self.assertEqual(regress.main(common + ["--candidate", "missing"]), 2)
             self.assertEqual(regress.main(["--baseline", "a", "--candidate", "b"]), 2)
+
+    def test_unusable_input_exits_2_not_1(self):
+        good = report_for({"v": self.good})
+        renamed = json.loads(json.dumps(good))
+        renamed["splits"]["holdout"]["versions"]["v"]["per_challenge"] = {}
+        with tempfile.TemporaryDirectory() as directory:
+            path, other = Path(directory) / "run.json", Path(directory) / "other.json"
+            path.write_text(json.dumps(good))
+            common = ["--baseline", "v", "--candidate", "v", "--baseline-results", str(path), "--candidate-results"]
+            for bad in ([], {}, {"mode": "llm", "splits": {"holdout": []}}, renamed):
+                other.write_text(json.dumps(bad))
+                with self.subTest(bad=str(bad)[:60]):
+                    self.assertEqual(regress.main(common + [str(other)]), 2)
+            for threshold in ("nan", "-0.1", "2"):
+                with self.subTest(threshold=threshold):
+                    self.assertEqual(regress.main(common + [str(path), "--max-accuracy-drop", threshold]), 2)
 
     def test_mcnemar(self):
         self.assertAlmostEqual(regress.mcnemar_p(5, 0), 0.0625)
